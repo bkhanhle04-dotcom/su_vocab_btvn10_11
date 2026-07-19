@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zenlish TOEIC - 40 Từ Vựng Kỷ Luật</title>
+<style>
+:root {
+    --zenlish-blue: #0037f4;
+    --zenlish-orange: #ff7900;
+    --zenlish-light: #eff6ff;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --dark: #0f172a;
+    --gray: #64748b;
+    --purple: #7c3aed;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background: #f1f5f9; color: var(--dark); padding: 15px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; user-select: none; -webkit-user-select: none; }
+#app { background: white; max-width: 850px; width: 100%; padding: 25px; border-radius: 20px; box-shadow: 0 15px 30px rgba(0, 55, 244, 0.08); margin-top: 10px; border-top: 6px solid var(--zenlish-blue); position: relative; overflow: hidden; }
+.brand-header { text-align: center; margin-bottom: 20px; }
+.brand-title { color: var(--zenlish-blue); font-size: 2.2rem; font-weight: 800; letter-spacing: 1px; }
+.brand-subtitle { color: var(--zenlish-orange); font-size: 0.9rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+.status-bar { display: flex; justify-content: space-between; align-items: center; background: var(--zenlish-light); padding: 12px 18px; border-radius: 10px; font-weight: bold; margin-bottom: 15px; flex-wrap: wrap; gap: 8px; }
+#timer { color: var(--zenlish-blue); font-size: 1.1rem; }
+#hearts-display { font-size: 1.3rem; letter-spacing: 4px; }
+#quiz-countdown { font-size: 1.5rem; color: var(--zenlish-orange); font-weight: 800; background: #fff; padding: 4px 16px; border-radius: 8px; border: 2px solid var(--zenlish-orange); box-shadow: 0 4px 6px rgba(255,121,0,0.1); }
+.progress-container { height: 8px; width: 100%; background: #e2e8f0; border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--zenlish-blue), var(--zenlish-orange)); width: 0%; transition: width 0.3s; }
+.badge { background: var(--zenlish-blue); color: white; padding: 6px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; display: inline-block; margin-bottom: 15px; text-transform: uppercase; }
+.screen { display: none; }
+.screen.active { display: block; }
+input[type="text"] { width: 100%; padding: 15px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 1.05rem; margin-bottom: 15px; outline: none; text-align: center; font-weight: 600; }
+input[type="text"]:focus { border-color: var(--zenlish-blue); box-shadow: 0 0 0 3px rgba(0,55,244,0.1); }
+button.btn-core { background: var(--zenlish-blue); color: white; border: none; padding: 15px 30px; font-size: 1.05rem; border-radius: 10px; cursor: pointer; width: 100%; font-weight: bold; box-shadow: 0 4px 6px rgba(0, 55, 244, 0.2); transition: background 0.2s; }
+button.btn-core:hover:not(:disabled) { background: #002bc5; }
+button.btn-core:disabled { background: #cbd5e1 !important; color: #94a3b8 !important; cursor: not-allowed; box-shadow: none; }
+h3 { font-size: 1.1rem; line-height: 1.6; margin-bottom: 15px; color: #1e293b; }
+.hint-line { text-align: center; color: var(--gray); font-size: 0.88rem; margin: 8px 0; font-style: italic; }
+
+/* PUNISHMENT OVERLAY */
+#punishment-overlay { position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(15,23,42,0.97); z-index: 100; display:flex; flex-direction:column; align-items:center; justify-content:center; color:white; border-radius: 20px; padding: 25px; text-align:center; backdrop-filter: blur(5px); }
+.punish-word { font-size: 2.8rem; color: var(--zenlish-orange); font-weight: 900; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+.punish-def { font-size: 1.5rem; margin-bottom: 15px; font-weight: 600; color: #fff; }
+
+/* FLASHCARD PREVIEW */
+.preview-card { background: linear-gradient(135deg, var(--zenlish-blue), #1d4ed8); color: white; border-radius: 15px; padding: 25px; text-align: center; min-height: 160px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 6px 12px rgba(0,55,244,0.15); }
+.preview-card .w { font-size: 1.8rem; font-weight: 800; }
+.preview-card .ipa { opacity: 0.85; font-style: italic; margin: 6px 0 12px; }
+.preview-card .def { font-size: 1.2rem; font-weight: 700; color: #ffe8cf; }
+.preview-card .ctx { font-size: 0.95rem; font-style: italic; margin-top: 12px; opacity: 0.9; }
+.preview-nav { display: flex; gap: 12px; margin-top: 18px; }
+.btn-preview { flex: 1; padding: 14px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; color: white; font-size: 1rem; transition: background 0.2s; }
+
+/* STORY */
+.story-passage { background: #f8fafc; border: 1px solid #e2e8f0; padding: 20px; border-radius: 12px; line-height: 2.4; font-size: 1.05rem; text-align: justify; margin-bottom: 18px; }
+.blank-slot { display: inline-block; min-width: 90px; border-bottom: 3px dotted var(--zenlish-blue); text-align: center; font-weight: 700; padding: 0 5px; color: var(--zenlish-blue); }
+.blank-slot.filled { border-bottom: 3px solid var(--success); color: var(--success); }
+.blank-slot.active { border-bottom: 3px solid var(--zenlish-orange); color: var(--zenlish-orange); background: #fff7ed; border-radius: 4px 4px 0 0; }
+
+/* TYPE WORD */
+.type-prompt-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 18px; border-radius: 12px; text-align: center; margin-bottom: 15px; }
+.type-prompt-box .def-text { font-size: 1.25rem; font-weight: 700; color: var(--zenlish-blue); margin-bottom: 6px; }
+.mc-input-row { display: flex; gap: 10px; margin-top: 10px; }
+.mc-text-input { flex: 1; padding: 12px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 1.05rem; text-align: center; font-weight: 600; outline: none; }
+.mc-text-input.correct-input { border-color: var(--success); background: #d1fae5; color: var(--success); }
+.mc-text-input.wrong-input { border-color: var(--danger); background: #fee2e2; color: var(--danger); }
+.btn-submit-inline { background: var(--zenlish-blue); color: white; border: none; padding: 0 24px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1rem; }
+.reveal-line { text-align: center; margin-top: 10px; font-weight: bold; min-height: 22px; font-size: 1.05rem; }
+
+/* MEMORY MATCH */
+.memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (min-width: 600px) { .memory-grid { grid-template-columns: repeat(4, 1fr); } }
+.memory-card { aspect-ratio: 1; background: var(--zenlish-blue); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: white; font-weight: bold; transition: all 0.3s; padding: 5px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); font-size: 2rem; }
+.memory-card.flipped { background: white; border: 2px solid var(--zenlish-blue); color: var(--zenlish-blue); font-size: 0.8rem; font-weight: 700; transform: scale(0.96); line-height: 1.2; }
+.memory-card.matched { background: #d1fae5; border: 2px solid var(--success); color: var(--success); font-size: 0.8rem; opacity: 0.4; pointer-events: none; }
+.memory-card.wrong-flash { background: #fee2e2 !important; border: 2px solid var(--danger) !important; color: var(--danger) !important; animation: shake 0.4s; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.memory-stats { text-align: center; color: var(--gray); font-size: 0.95rem; margin-bottom: 12px; font-weight: 600; }
+
+/* SHARED OPTIONS */
+.opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+.opt-btn { padding: 14px 16px; border: 2px solid #cbd5e1; background: white; border-radius: 10px; cursor: pointer; text-align: center; font-weight: 600; font-size: 0.95rem; color: #1e293b; transition: all 0.2s; line-height: 1.4; }
+.opt-btn:hover { border-color: var(--zenlish-blue); background: var(--zenlish-light); transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,55,244,0.1); }
+.opt-btn.correct { background: var(--success) !important; color: white !important; border-color: var(--success) !important; }
+.opt-btn.wrong { background: var(--danger) !important; color: white !important; border-color: var(--danger) !important; opacity: 0.8; }
+
+/* SPEED QUIZ */
+.quiz-word-box { background: linear-gradient(135deg, var(--purple), #5b21b6); color: white; border-radius: 15px; padding: 30px 20px; text-align: center; margin-bottom: 15px; box-shadow: 0 8px 16px rgba(91, 33, 182, 0.2); }
+.quiz-word-box .w { font-size: 1.6rem; font-weight: 800; }
+#quiz-timerbar-outer { height: 12px; background: #e2e8f0; border-radius: 6px; overflow: hidden; margin-bottom: 15px; }
+#quiz-timerbar-inner { height: 100%; background: linear-gradient(90deg, var(--purple), var(--danger)); width: 100%; transition: width 0.1s linear; }
+
+/* GAME OVER & RESULT */
+.celebration-text { color: var(--zenlish-blue); font-size: 1.8rem; font-weight: 800; margin-bottom: 10px; }
+.stars-display { font-size: 3.5rem; margin: 15px 0; text-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+.certificate-container { margin: 20px 0; display: flex; flex-direction: column; align-items: center; }
+#canvas-cert { max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 15px 25px rgba(0,0,0,0.15); }
+.btn-download { background: var(--zenlish-orange); color: white; border: none; padding: 14px 28px; font-size: 1.05rem; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 15px; box-shadow: 0 4px 10px rgba(255,121,0,0.2); }
+.end-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; margin-top: 25px; }
+.btn-alt { background: #64748b; color: white; border: none; padding: 15px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 1.05rem; transition: background 0.2s; }
+.btn-alt:hover { opacity: 0.9; }
+.gameover-box { text-align: center; padding: 30px 0; }
+.gameover-title { color: var(--danger); font-size: 2.2rem; font-weight: 800; margin: 15px 0; letter-spacing: 2px; }
+</style>
+</head>
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;">
+<div id="app">
+    <!-- MÀN HÌNH PHẠT VÒNG CUỐI (OVERLAY) -->
+    <div id="punishment-overlay" style="display:none;">
+        <h2 style="color:#f87171; margin-bottom:15px; font-size:1.8rem;">CHÚ Ý NHÌN KỸ LẠI TỪ NÀY!</h2>
+        <div class="punish-word" id="po-word">WORD</div>
+        <div style="font-size:1.2rem; color:#cbd5e1; margin-bottom:15px;" id="po-ipa">/ipa/</div>
+        <div class="punish-def" id="po-def">Định nghĩa</div>
+        <p style="margin-bottom:30px; font-style:italic; font-size:1.1rem; color:#f1f5f9; max-width:90%;" id="po-sentence">Ví dụ...</p>
+        <button class="btn-core" id="btn-po-close" onclick="closePunishment()" style="max-width:300px; background:var(--success);" disabled>ĐANG GHI NHỚ (3s)...</button>
+    </div>
+
+    <div class="brand-header">
+        <div class="brand-title">ZENLISH</div>
+        <div class="brand-subtitle">40 TỪ VỰNG TỐC HÀNH</div>
+    </div>
+    <div class="status-bar" id="status-area" style="display:none;">
+        <span id="stage-title">Ôn Tập</span>
+        <div>
+            <span id="quiz-countdown" style="display:none; margin-right:10px;">5s</span>
+            <span id="hearts-display" style="display:none;">❤️❤️❤️</span>
+            <span id="timer">00:00</span>
+        </div>
+    </div>
+    <div class="progress-container" id="progress-area" style="display:none;"><div class="progress-fill" id="progress"></div></div>
+
+    <!-- LOGIN -->
+    <div id="screen-login" class="screen active" style="text-align:center;">
+        <h3 style="margin-bottom:20px; font-weight:700; font-size:1.4rem; color:var(--zenlish-blue);">Khóa Huấn Luyện: Kỷ Luật Là Sức Mạnh</h3>
+        <p style="color:var(--gray); font-size:1.05rem; margin-bottom:25px; line-height:1.6; text-align:justify;">Lộ trình 6 chặng tối ưu (~20 phút): Lướt thẻ ➔ Truyện chêm ➔ Gõ từ ➔ Thẻ nhớ ➔ Đồng nghĩa ➔ Trùm cuối.<br><br>💡 <strong>Giai đoạn Học (Chặng 1-5):</strong> Phải chú ý ghi nhớ! Trả lời sai sẽ bị khựng lại để sửa lỗi, có chặng bắt buộc phải tự tay gõ lại. Cấm click spam!<br>🔥 <strong>Cổng Kiểm Tra (Chặng 6):</strong> 5 giây/câu. Cấp 3 mạng. Game Over = Xáo trộn toàn bộ và thi lại nguyên Chặng 6.</p>
+        <input type="text" id="student-name" placeholder="NHẬP HỌ TÊN CỦA BẠN..." autocomplete="off">
+        <button class="btn-core" onclick="validateLogin()">BẮT ĐẦU HỌC NGAY</button>
+    </div>
+
+    <!-- GAMEPLAY -->
+    <div id="screen-game" class="screen">
+        <div class="badge" id="round-badge">CHẶNG 1: LƯỚT NHANH THẺ TỪ</div>
+
+        <!-- 1. PREVIEW -->
+        <div id="game-preview" class="sub-game" style="display:none;">
+            <h3>Lướt qua 40 từ một lượt — cố gắng ghi nhớ mặt chữ và nghĩa:</h3>
+            <div class="preview-card">
+                <div class="w" id="pv-word">word</div>
+                <div class="ipa" id="pv-ipa">/ipa/</div>
+                <div class="def" id="pv-def">nghĩa</div>
+                <div class="ctx" id="pv-ctx">Ví dụ...</div>
+            </div>
+            <div class="preview-nav">
+                <button id="btn-preview-next" class="btn-preview" style="background:var(--zenlish-orange);" onclick="previewNext()">Đã nhớ ➔</button>
+            </div>
+            <p class="hint-line" id="pv-status"></p>
+        </div>
+
+        <!-- 2. STORY -->
+        <div id="game-story" class="sub-game" style="display:none;">
+            <h3 id="story-chapter-title">Chương 1</h3>
+            <div class="story-passage" id="story-passage-box"></div>
+            <div id="story-blank-question" style="display:none;">
+                <p class="hint-line" id="story-blank-hint" style="color:var(--zenlish-orange); font-weight:bold; font-size:0.95rem;">Chọn từ đúng để điền vào chỗ trống đang nhấp nháy:</p>
+                <div class="opt-grid" id="story-opt-box"></div>
+            </div>
+            <button id="story-next-chapter-btn" class="btn-core" style="display:none; margin-top:15px; background:var(--success);" onclick="nextChapter()">ĐỌC CHƯƠNG TIẾP THEO ➔</button>
+        </div>
+
+        <!-- 3. TYPE WORD -->
+        <div id="game-typeword" class="sub-game" style="display:none;">
+            <h3 id="tw-instruction">Đọc gợi ý và tự gõ nguyên từ Tiếng Anh:</h3>
+            <div class="type-prompt-box">
+                <div class="def-text" id="tw-def">Định nghĩa</div>
+                <div style="color:var(--gray); font-size:0.95rem; margin-top:4px;" id="tw-type">[loại từ]</div>
+            </div>
+            <div class="mc-input-row">
+                <input type="text" id="tw-input" class="mc-text-input" placeholder="Gõ từ Tiếng Anh..." autocomplete="off">
+                <button class="btn-submit-inline" onclick="submitTypeWord()">Kiểm tra</button>
+            </div>
+            <p class="reveal-line" id="tw-reveal"></p>
+        </div>
+
+        <!-- 4. MEMORY MATCH -->
+        <div id="game-memory" class="sub-game" style="display:none;">
+            <h3>Lật 2 thẻ để tìm cặp Anh - Việt khớp nhau (Phạt 1.5s nếu sai):</h3>
+            <p class="memory-stats" id="memory-stats"></p>
+            <div class="memory-grid" id="memory-grid-box"></div>
+        </div>
+
+        <!-- 5. SYNONYM RUSH -->
+        <div id="game-synonym" class="sub-game" style="display:none;">
+            <h3 id="syn-prompt-title" style="text-align:center;">Cụm từ nào GẦN NGHĨA nhất?</h3>
+            <div class="opt-grid" id="syn-opt-box" style="grid-template-columns: 1fr;"></div>
+        </div>
+
+        <!-- 6. SURVIVAL QUIZ -->
+        <div id="game-quiz" class="sub-game" style="display:none;">
+            <h3>Cổng Kiểm Tra — Chọn sai 3 lần là Game Over!</h3>
+            <div id="quiz-timerbar-outer"><div id="quiz-timerbar-inner"></div></div>
+            <div class="quiz-word-box">
+                <div id="quiz-prompt" class="w">Câu hỏi</div>
+            </div>
+            <div class="opt-grid" id="quiz-opt-box" style="grid-template-columns: 1fr;"></div>
+        </div>
+
+        <!-- GAME OVER -->
+        <div id="game-gameover" class="sub-game gameover-box" style="display:none;">
+            <div class="gameover-title">💥 GAME OVER 💥</div>
+            <p style="color:var(--gray); margin-bottom:20px; font-size:1.1rem; line-height:1.6;" id="gameover-stats"></p>
+            <div class="end-actions">
+                <button class="btn-alt" style="background:var(--zenlish-orange);" onclick="retryQuizOnly()">🔁 Đua Lại Chặng Kiểm Tra</button>
+                <button class="btn-alt" onclick="restartQuiz()">📖 Học Lại Từ Đầu</button>
+            </div>
+        </div>
+
+        <!-- CHỐT HẠ -->
+        <div id="game-chotha" class="sub-game" style="display:none;">
+            <h3 id="chotha-title">Chặng Cuối: Nhồi Lại Lỗi Sai:</h3>
+            <div id="chotha-prompt-body" style="text-align:center; font-size:1.15rem; font-weight:700; color:var(--zenlish-blue); margin-bottom:10px;"></div>
+            <div class="opt-grid" id="chotha-options-box"></div>
+        </div>
+    </div>
+
+    <!-- RESULT -->
+    <div id="screen-result" class="screen" style="text-align:center;">
+        <div class="celebration-text" id="celebration-title">CHÚC MỪNG BẠN ĐÃ QUA ĐƯỢC!</div>
+        <div class="stars-display" id="stars-display">⭐⭐⭐</div>
+        <p style="color:var(--gray); font-size:1.1rem; margin-bottom:5px;" id="result-summary"></p>
+        <div class="certificate-container">
+            <canvas id="canvas-cert" width="800" height="550"></canvas>
+            <button class="btn-download" onclick="downloadCertificate()">📥 TẢI CHỨNG NHẬN ĐIỆN TỬ</button>
+        </div>
+        <div class="end-actions">
+            <button class="btn-alt" style="background:var(--zenlish-blue); grid-column: span 2;" onclick="restartQuiz()">🔄 CHƠI LẠI ĐỂ PHÁ KỶ LỤC THỜI GIAN</button>
+        </div>
+    </div>
+</div>
+<script>
+function honestyShuffle(arr) { return arr.slice().sort(() => Math.random() - 0.5); }
+
+// ==================== DATASET: 40 TỪ VỰNG ====================
+const vocabDataset = [
+    { word: "package", type: "n, v", ipa: "/ˈpæk.ɪdʒ/", definition: "kiện hàng, gói hàng; đóng gói", synonym: "parcel, bundle", sentence: "The courier delivered a large _______ today.", trans: "Nhân viên giao hàng đã giao một kiện hàng lớn hôm nay." },
+    { word: "transit", type: "n", ipa: "/ˈtræn.zɪt/", definition: "sự quá cảnh, sự vận chuyển", synonym: "transport, movement", sentence: "The items were lost in _______.", trans: "Các món hàng đã bị mất trong quá trình vận chuyển." },
+    { word: "compensate", type: "v", ipa: "/ˈkɑːm.pən.seɪt/", definition: "đền bù, bồi thường", synonym: "reimburse, make up for", sentence: "We will _______ you for the damage.", trans: "Chúng tôi sẽ đền bù cho bạn về thiệt hại." },
+    { word: "expect", type: "v", ipa: "/ɪkˈspekt/", definition: "mong đợi, dự kiến", synonym: "anticipate, await", sentence: "We _______ a high volume of sales.", trans: "Chúng tôi mong đợi một lượng lớn doanh số." },
+    { word: "improve", type: "v", ipa: "/ɪmˈpruːv/", definition: "cải thiện, làm cho tốt hơn", synonym: "enhance, upgrade", sentence: "We must _______ our current system.", trans: "Chúng ta phải cải thiện hệ thống hiện tại." },
+    { word: "store's loyalty program", type: "n phrase", ipa: "/stɔːrz ˈlɔɪ.əl.t̬i ˈproʊ.ɡræm/", definition: "chương trình khách hàng thân thiết của cửa hàng", synonym: "customer reward scheme", sentence: "Customers love our _______.", trans: "Khách hàng rất thích chương trình khách hàng thân thiết của cửa hàng chúng tôi." },
+    { word: "assign", type: "v", ipa: "/əˈsaɪn/", definition: "phân công, chỉ định", synonym: "allocate, appoint", sentence: "The manager will _______ new tasks.", trans: "Người quản lý sẽ phân công các nhiệm vụ mới." },
+    { word: "long-term contract", type: "n phrase", ipa: "/ˌlɑːŋˈtɝːm ˈkɑːn.trækt/", definition: "hợp đồng dài hạn", synonym: "extended agreement", sentence: "They signed a _______.", trans: "Họ đã ký một hợp đồng dài hạn." },
+    { word: "circulate", type: "v", ipa: "/ˈsɝː.kjə.leɪt/", definition: "lưu hành, luân chuyển", synonym: "distribute, spread", sentence: "Please _______ this memo.", trans: "Vui lòng lưu hành bản ghi nhớ này." },
+    { word: "city official", type: "n phrase", ipa: "/ˈsɪt̬.i əˈfɪʃ.əl/", definition: "quan chức thành phố", synonym: "city officer", sentence: "A _______ visited the site.", trans: "Một quan chức thành phố đã đến thăm địa điểm." },
+    { word: "result in", type: "phr v", ipa: "/rɪˈzʌlt ɪn/", definition: "dẫn đến, gây ra", synonym: "lead to, cause", sentence: "The delay will _______ a penalty.", trans: "Sự chậm trễ sẽ dẫn đến một khoản phạt." },
+    { word: "confusion", type: "n", ipa: "/kənˈfjuː.ʒən/", definition: "sự nhầm lẫn, sự bối rối", synonym: "misunderstanding, perplexity", sentence: "There was some _______ about the rules.", trans: "Có một chút bối rối về các quy định." },
+    { word: "resident", type: "n", ipa: "/ˈrez.ə.dənt/", definition: "cư dân", synonym: "inhabitant, dweller", sentence: "Every _______ received a notice.", trans: "Mỗi cư dân đều nhận được thông báo." },
+    { word: "implement", type: "v", ipa: "/ˈɪm.plə.ment/", definition: "thi hành, thực hiện", synonym: "execute, carry out", sentence: "They will _______ a new policy.", trans: "Họ sẽ thực hiện một chính sách mới." },
+    { word: "operating profit", type: "n phrase", ipa: "/ˈɑː.pə.reɪ.t̬ɪŋ ˈprɑː.fɪt/", definition: "lợi nhuận hoạt động", synonym: "operating income", sentence: "The _______ rose by 20%.", trans: "Lợi nhuận hoạt động đã tăng 20%." },
+    { word: "surpass", type: "v", ipa: "/sɚˈpæs/", definition: "vượt qua, vượt trội hơn", synonym: "exceed, outdo", sentence: "We hope to _______ our goals.", trans: "Chúng tôi hy vọng sẽ vượt qua mục tiêu của mình." },
+    { word: "assure", type: "v", ipa: "/əˈʃʊr/", definition: "đảm bảo, cam đoan", synonym: "guarantee, promise", sentence: "I _______ you it is safe.", trans: "Tôi đảm bảo với bạn rằng nó an toàn." },
+    { word: "technician", type: "n", ipa: "/tekˈnɪʃ.ən/", definition: "kỹ thuật viên", synonym: "mechanic, specialist", sentence: "A _______ will fix the machine.", trans: "Một kỹ thuật viên sẽ sửa chữa máy móc." },
+    { word: "improvement", type: "n", ipa: "/ɪmˈpruːv.mənt/", definition: "sự cải thiện", synonym: "enhancement, advance", sentence: "There is a vast _______ in quality.", trans: "Có một sự cải thiện lớn về chất lượng." },
+    { word: "popularity", type: "n", ipa: "/ˌpɑː.pjəˈler.ə.t̬i/", definition: "sự nổi tiếng, tính phổ biến", synonym: "fame, appeal", sentence: "The song gained huge _______.", trans: "Bài hát đã đạt được sự phổ biến khổng lồ." },
+    { word: "venue", type: "n", ipa: "/ˈven.juː/", definition: "địa điểm tổ chức (sự kiện)", synonym: "location, site", sentence: "They booked a grand _______ for the wedding.", trans: "Họ đã đặt một địa điểm tổ chức hoành tráng cho đám cưới." },
+    { word: "enhance", type: "v", ipa: "/ɪnˈhæns/", definition: "nâng cao, tăng cường", synonym: "improve, boost", sentence: "We need to _______ our security.", trans: "Chúng ta cần nâng cao an ninh." },
+    { word: "duty", type: "n", ipa: "/ˈduː.t̬i/", definition: "nhiệm vụ, bổn phận, thuế", synonym: "responsibility, task", sentence: "It is your _______ to report this.", trans: "Đó là nhiệm vụ của bạn phải báo cáo điều này." },
+    { word: "store clerk", type: "n phrase", ipa: "/stɔːr klɝːk/", definition: "nhân viên bán hàng", synonym: "shop assistant, retail clerk", sentence: "The _______ helped me find the item.", trans: "Nhân viên bán hàng đã giúp tôi tìm món đồ." },
+    { word: "merchandise", type: "n", ipa: "/ˈmɝː.tʃən.daɪz/", definition: "hàng hóa", synonym: "goods, products", sentence: "The store displays new _______.", trans: "Cửa hàng trưng bày hàng hóa mới." },
+    { word: "accessory", type: "n", ipa: "/əkˈses.ɚ.i/", definition: "phụ kiện", synonym: "attachment, add-on", sentence: "She bought a fashion _______ for her dress.", trans: "Cô ấy đã mua một phụ kiện thời trang cho chiếc váy." },
+    { word: "difference", type: "n", ipa: "/ˈdɪf.ɚ.əns/", definition: "sự khác biệt", synonym: "contrast, distinction", sentence: "There is a distinct _______ between the two.", trans: "Có một sự khác biệt rõ rệt giữa hai bên." },
+    { word: "durability", type: "n", ipa: "/ˌdʊr.əˈbɪl.ə.t̬i/", definition: "độ bền, tính lâu bền", synonym: "toughness, endurance", sentence: "The material is known for its _______.", trans: "Vật liệu này nổi tiếng về tính lâu bền của nó." },
+    { word: "analyze", type: "v", ipa: "/ˈæn.ə.laɪz/", definition: "phân tích", synonym: "examine, evaluate", sentence: "We must _______ the survey results.", trans: "Chúng ta phải phân tích kết quả khảo sát." },
+    { word: "production", type: "n", ipa: "/prəˈdʌk.ʃən/", definition: "sự sản xuất", synonym: "manufacturing, creation", sentence: "The factory boosted its _______.", trans: "Nhà máy đã đẩy mạnh sự sản xuất." },
+    { word: "preventable machine breakdown", type: "n phrase", ipa: "/prɪˈven.t̬ə.bəl məˈʃiːn ˈbreɪk.daʊn/", definition: "sự cố hỏng hóc máy móc có thể ngăn ngừa được", synonym: "avoidable breakdown", sentence: "The team fixed a _______.", trans: "Đội ngũ đã sửa chữa một sự cố hỏng hóc máy móc có thể ngăn ngừa được." },
+    { word: "exceed", type: "v", ipa: "/ɪkˈsiːd/", definition: "vượt quá", synonym: "go beyond", sentence: "Do not _______ the speed limit.", trans: "Không được vượt quá giới hạn tốc độ." },
+    { word: "additional shipping fee", type: "n phrase", ipa: "/əˈdɪʃ.ən.əl ˈʃɪp.ɪŋ fiː/", definition: "phí vận chuyển bổ sung", synonym: "extra delivery cost", sentence: "Express delivery requires an _______.", trans: "Giao hàng hỏa tốc yêu cầu một phí vận chuyển bổ sung." },
+    { word: "charge", type: "v, n", ipa: "/tʃɑːrdʒ/", definition: "tính phí; phí", synonym: "bill or fee", sentence: "The hotel will _______ for extra services.", trans: "Khách sạn sẽ tính phí cho các dịch vụ bổ sung." },
+    { word: "in charge of", type: "phrase", ipa: "/ɪn tʃɑːrdʒ əv/", definition: "phụ trách, chịu trách nhiệm", synonym: "responsible for", sentence: "He is _______ the finance team.", trans: "Anh ấy phụ trách đội tài chính." },
+    { word: "press release", type: "n phrase", ipa: "/ˈpres rɪˌliːs/", definition: "thông cáo báo chí", synonym: "official statement", sentence: "The company issued a _______.", trans: "Công ty đã phát hành một thông cáo báo chí." },
+    { word: "thoroughly", type: "adv", ipa: "/ˈθɝː.ə.li/", definition: "một cách kỹ lưỡng, triệt để", synonym: "completely", sentence: "Wash your hands _______.", trans: "Rửa tay của bạn một cách kỹ lưỡng." },
+    { word: "food manufacture", type: "n phrase", ipa: "/fuːd ˌmæn.jəˈfæk.tʃɚ/", definition: "sự sản xuất thực phẩm", synonym: "food production", sentence: "Safety is vital in _______.", trans: "An toàn là điều cực kỳ quan trọng trong sự sản xuất thực phẩm." },
+    { word: "be responsible for", type: "phrase", ipa: "/bi rɪˈspɑːn.sə.bəl fɔːr/", definition: "chịu trách nhiệm về", synonym: "be in charge of", sentence: "You will _______ the layout.", trans: "Bạn sẽ chịu trách nhiệm về bố cục." },
+    { word: "safety requirement", type: "n phrase", ipa: "/ˈseɪf.t̬i rɪˈkwaɪr.mənt/", definition: "yêu cầu an toàn", synonym: "security rule", sentence: "Helmets are a strict _______.", trans: "Mũ bảo hiểm là một yêu cầu an toàn nghiêm ngặt." }
+];
+
+// ==================== 4 CHƯƠNG TRUYỆN (24 từ cốt lõi) ====================
+const STORY_CHAPTERS = [
+    { title: "Chương 1: Cửa Hàng Bán Lẻ", text: "Để tăng trưởng doanh số, cửa hàng đã tung ra một {{store's loyalty program}} hoàn toàn mới. Các {{store clerk}} được đào tạo để tư vấn nhiệt tình cho khách hàng. Họ bày biện rất nhiều {{merchandise}} mới lên kệ, đặc biệt là các mặt hàng {{accessory}} thời trang. Sự {{popularity}} của bộ sưu tập này đã tăng vọt trong giới trẻ. Điều đó đã tạo ra một sự {{difference}} lớn so với các đối thủ cạnh tranh." },
+    { title: "Chương 2: Vận Chuyển & Giao Nhận", text: "Sáng nay, một {{package}} quan trọng đã bị thất lạc trong quá trình {{transit}}. Quản lý kho cam kết sẽ {{compensate}} cho khách hàng thỏa đáng. Họ cũng đồng ý miễn phí {{additional shipping fee}} cho đơn hàng tiếp theo. Đội ngũ kỹ thuật phát hiện nguyên nhân là do một sự cố {{preventable machine breakdown}}. Từ nay, tổ trưởng sẽ {{be responsible for}} việc kiểm tra thiết bị định kỳ." },
+    { title: "Chương 3: Hợp Đồng & Pháp Lý", text: "Cuối cùng, công ty cũng ký được một {{long-term contract}} với chính quyền địa phương. Một {{city official}} đã đến tận nơi để kiểm tra. Ban giám đốc hứa sẽ {{implement}} mọi tiêu chuẩn khắt khe nhất. Họ {{assure}} rằng tiến độ công trình sẽ không bị chậm trễ. Kỹ sư {{in charge of}} dự án là một người rất giàu kinh nghiệm. Mọi người đều kỳ vọng kết quả sẽ {{exceed}} mong đợi." },
+    { title: "Chương 4: Sản Xuất & Phân Tích", text: "Trong ngành {{food manufacture}}, an toàn vệ sinh là yếu tố hàng đầu. Tháng qua, dây chuyền {{production}} đã hoạt động với công suất tối đa. Điều này giúp {{operating profit}} của công ty tăng trưởng mạnh mẽ. Doanh số dự kiến sẽ {{surpass}} kỷ lục của năm ngoái. Đội ngũ chuyên gia sẽ {{analyze}} các báo cáo tài chính. Họ cần kiểm tra mọi thứ một cách {{thoroughly}} trước khi công bố." }
+];
+
+function getStoryWordsFlat() { return STORY_CHAPTERS.flatMap(c => c.text.match(/\{\{(.*?)\}\}/g).map(w => w.replace(/[{}]/g, ''))); }
+
+// ==================== STATE ====================
+let studentName = "";
+let elapsedSeconds = 0, timerInterval = null;
+let currentSubGame = "";
+let masteryRecord = {}; 
+let totalUnits = 0, doneUnits = 0;
+
+let previewQueue = [], previewIdx = 0, fcLockTimer = null;
+let chapterIdx = 0, chapterBlanks = [], blankIdx = 0, chapterSegments = [];
+let typeWordQueue = [], typeWordIdx = 0, typeWordRetryFlag = false;
+let memoryRounds = [], memoryRoundIdx = 0, memoryFlipped = [], memoryMatchedCount = 0, memoryLock = false;
+let synonymQueue = [], synonymIdx = 0;
+let quizQueue = [], quizIdx = 0, quizLives = 3, quizTimer = null, quizSecs = 5, quizMistakes = 0;
+let chothaQueue = [], chothaIdx = 0, chothaRoundNum = 0;
+
+function setProgress(val) { document.getElementById("progress").style.width = Math.min(100, Math.round(val)) + "%"; }
+function incrementDone(n = 1) { doneUnits += n; setProgress((doneUnits / totalUnits) * 100); }
+
+function recordAttempt(word, isCorrect) {
+    if (!isCorrect) {
+        masteryRecord[word].failedAtLeastOnce = true;
+    }
+}
+
+function validateLogin() {
+    let input = document.getElementById("student-name").value.trim();
+    if (!input) { alert("Vui lòng điền họ và tên!"); return; }
+    studentName = input.toUpperCase();
+    document.getElementById("screen-login").classList.remove("active");
+    document.getElementById("screen-game").classList.add("active");
+    document.getElementById("status-area").style.display = "flex";
+    document.getElementById("progress-area").style.display = "block";
+    resetStateAndStart();
+}
+
+function resetStateAndStart() {
+    masteryRecord = {};
+    vocabDataset.forEach(v => { masteryRecord[v.word] = { failedAtLeastOnce: false, chothaFixed: false }; });
+    
+    let storyWords = getStoryWordsFlat();
+    let remainingWords = honestyShuffle(vocabDataset.filter(v => !storyWords.includes(v.word))); // Chính xác 16 từ
+    
+    // TYPE WORD: Lấy ngẫu nhiên 15 từ
+    typeWordQueue = honestyShuffle(vocabDataset).slice(0, 15);
+    
+    // MEMORY MATCH: Dùng đúng 16 từ còn lại không có trong Story
+    let memoryWordsPool = remainingWords.slice(0, 16);
+    const ROUND_SIZE = 8; 
+    memoryRounds = [];
+    for (let i = 0; i < memoryWordsPool.length; i += ROUND_SIZE) memoryRounds.push(memoryWordsPool.slice(i, i + ROUND_SIZE));
+    
+    // SYNONYM RUSH: 20 từ ngẫu nhiên
+    synonymQueue = honestyShuffle(vocabDataset).slice(0, 20);
+
+    // Tính toán Progress Bar: 40(Pv) + 24(Story) + 15(Type) + 8(Memory Pairs) + 20(Syn) + 40(Quiz) = 147 units
+    totalUnits = 40 + 24 + 15 + 8 + 20 + 40; 
+    doneUnits = 0;
+    setProgress(0);
+    startStopwatch();
+    runPreviewStage();
+}
+
+function startStopwatch() {
+    clearInterval(timerInterval); elapsedSeconds = 0;
+    timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        let m = Math.floor(elapsedSeconds / 60), s = elapsedSeconds % 60;
+        document.getElementById("timer").innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }, 1000);
+}
+
+function hideAllSubGames() {
+    document.querySelectorAll('.sub-game').forEach(g => g.style.display = 'none');
+    document.getElementById("quiz-countdown").style.display = 'none';
+    document.getElementById("hearts-display").style.display = 'none';
+    clearInterval(quizTimer);
+    clearInterval(fcLockTimer);
+}
+
+// ==================== CHẶNG 1: LƯỚT NHANH THẺ TỪ (KHÓA 5S) ====================
+function runPreviewStage() {
+    hideAllSubGames();
+    currentSubGame = "preview";
+    document.getElementById("game-preview").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Chặng 1: Ghi Nhớ Mặt Chữ";
+    document.getElementById("round-badge").innerText = "CHẶNG 1: LƯỚT NHANH 40 TỪ";
+    previewQueue = honestyShuffle(vocabDataset);
+    previewIdx = 0;
+    showPreviewCard();
+}
+function showPreviewCard() {
+    if (previewIdx >= previewQueue.length) { runStoryStage(); return; }
+    let item = previewQueue[previewIdx];
+    document.getElementById("pv-word").innerHTML = `${item.word} <span style="font-size:1.1rem; opacity:0.9;">(${item.type})</span>`;
+    document.getElementById("pv-ipa").innerText = item.ipa;
+    document.getElementById("pv-def").innerText = item.definition;
+    document.getElementById("pv-ctx").innerText = `"${item.sentence.replace("_______", item.word)}"`;
+    
+    let btn = document.getElementById("btn-preview-next");
+    btn.disabled = true;
+    let time = 5;
+    btn.innerText = `Đang khóa (${time}s)`;
+    clearInterval(fcLockTimer);
+    fcLockTimer = setInterval(() => {
+        time--;
+        if(time <= 0) {
+            clearInterval(fcLockTimer);
+            btn.disabled = false;
+            btn.innerText = "Đã nhớ ➔";
+        } else {
+            btn.innerText = `Đang khóa (${time}s)`;
+        }
+    }, 1000);
+    
+    incrementDone(1);
+}
+function previewNext() {
+    previewIdx++;
+    showPreviewCard();
+}
+
+// ==================== CHẶNG 2: TRUYỆN CHÊM ====================
+function runStoryStage() {
+    hideAllSubGames();
+    currentSubGame = "story";
+    document.getElementById("game-story").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Chặng 2: Nối Mạch Ngữ Cảnh";
+    chapterIdx = 0;
+    loadChapter();
+}
+function loadChapter() {
+    if (chapterIdx >= STORY_CHAPTERS.length) { runTypeWordStage(); return; }
+    let chapter = STORY_CHAPTERS[chapterIdx];
+    document.getElementById("round-badge").innerText = `CHẶNG 2: ${chapter.title.toUpperCase()} (${chapterIdx + 1}/${STORY_CHAPTERS.length})`;
+    document.getElementById("story-chapter-title").innerText = chapter.title;
+    chapterSegments = chapter.text.split(/\{\{(.*?)\}\}/);
+    chapterBlanks = [];
+    for (let i = 1; i < chapterSegments.length; i += 2) chapterBlanks.push(i);
+    blankIdx = 0;
+    document.getElementById("story-next-chapter-btn").style.display = 'none';
+    renderChapterPassage();
+    showChapterBlankQuestion();
+}
+function renderChapterPassage() {
+    let html = "";
+    for (let i = 0; i < chapterSegments.length; i++) {
+        if (i % 2 === 0) html += chapterSegments[i];
+        else {
+            let segIdxInBlanks = chapterBlanks.indexOf(i);
+            if (segIdxInBlanks < blankIdx) html += `<span class="blank-slot filled">${chapterSegments[i]}</span>`;
+            else if (segIdxInBlanks === blankIdx) html += `<span class="blank-slot active">▁▁▁</span>`;
+            else html += `<span class="blank-slot">▁▁▁</span>`;
+        }
+    }
+    document.getElementById("story-passage-box").innerHTML = html;
+}
+function showChapterBlankQuestion() {
+    if (blankIdx >= chapterBlanks.length) {
+        document.getElementById("story-blank-question").style.display = 'none';
+        document.getElementById("story-next-chapter-btn").style.display = 'block';
+        return;
+    }
+    document.getElementById("story-blank-question").style.display = 'block';
+    let word = chapterSegments[chapterBlanks[blankIdx]];
+    let distractorPool = vocabDataset.filter(v => v.word !== word).map(v => v.word);
+    let distractors = honestyShuffle(distractorPool).slice(0, 3);
+    let opts = honestyShuffle([word, ...distractors]);
+    let box = document.getElementById("story-opt-box"); box.innerHTML = "";
+    let resolved = false;
+    opts.forEach(opt => {
+        let btn = document.createElement("button");
+        btn.className = "opt-btn"; btn.innerText = opt;
+        btn.onclick = () => {
+            if (resolved) return; 
+            let isCorrect = (opt === word);
+            recordAttempt(word, isCorrect);
+            
+            if (isCorrect) {
+                resolved = true;
+                document.querySelectorAll("#story-opt-box .opt-btn").forEach(b => b.style.pointerEvents = "none");
+                btn.classList.add("correct");
+                incrementDone(1);
+                setTimeout(() => {
+                    blankIdx++;
+                    renderChapterPassage();
+                    showChapterBlankQuestion();
+                }, 500); 
+            } else {
+                resolved = true;
+                btn.classList.add("wrong");
+                document.querySelectorAll("#story-opt-box .opt-btn").forEach(b => b.style.pointerEvents = "none");
+                document.getElementById("story-blank-hint").innerHTML = "<span style='color:var(--danger);'>Sai! Vui lòng đọc kỹ lại ngữ cảnh... Phạt chờ 2 giây.</span>";
+                
+                // Show correct answer temporarily
+                document.querySelectorAll("#story-opt-box .opt-btn").forEach(b => { 
+                    if (b.innerText === word) b.classList.add("correct"); 
+                });
+                
+                setTimeout(() => {
+                    resolved = false;
+                    btn.classList.remove("wrong");
+                    document.querySelectorAll("#story-opt-box .opt-btn").forEach(b => {
+                        b.classList.remove("correct");
+                        b.style.pointerEvents = "auto";
+                    });
+                    document.getElementById("story-blank-hint").innerHTML = "Chọn từ đúng để điền vào chỗ trống đang nhấp nháy:";
+                }, 2000); 
+            }
+        };
+        box.appendChild(btn);
+    });
+}
+function nextChapter() {
+    chapterIdx++;
+    loadChapter();
+}
+
+// ==================== CHẶNG 3: GÕ TỪ (NHỚ CHÍNH TẢ, ÉP SỬA LỖI) ====================
+function runTypeWordStage() {
+    hideAllSubGames();
+    currentSubGame = "typeword";
+    document.getElementById("game-typeword").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Chặng 3: Nhớ Chính Tả";
+    typeWordIdx = 0;
+    typeWordRetryFlag = false;
+    showTypeWordQuestion();
+}
+function showTypeWordQuestion() {
+    if (typeWordIdx >= typeWordQueue.length) { runMemoryStage(); return; }
+    let item = typeWordQueue[typeWordIdx];
+    document.getElementById("round-badge").innerText = `CHẶNG 3: TYPE THE WORD (${typeWordIdx + 1}/${typeWordQueue.length})`;
+    
+    // Mix definitions and synonyms
+    let isSynonym = Math.random() > 0.5;
+    document.getElementById("tw-def").innerText = isSynonym ? `Gần nghĩa với: "${item.synonym}"` : item.definition;
+    document.getElementById("tw-type").innerText = `[${item.type}]`;
+    
+    let input = document.getElementById("tw-input");
+    input.value = ""; 
+    input.classList.remove("correct-input", "wrong-input"); 
+    input.disabled = false;
+    document.getElementById("tw-reveal").innerHTML = "";
+    input.onkeydown = (e) => { if (e.key === "Enter") submitTypeWord(); };
+    input.focus();
+}
+function submitTypeWord() {
+    if (typeWordIdx >= typeWordQueue.length) return;
+    let item = typeWordQueue[typeWordIdx];
+    let input = document.getElementById("tw-input");
+    if (input.disabled) return;
+    
+    let isCorrect = input.value.trim().toLowerCase() === item.word.toLowerCase();
+    
+    if (isCorrect) {
+        input.disabled = true;
+        input.classList.add("correct-input");
+        document.getElementById("tw-reveal").innerHTML = `<span style="color:var(--success)">Chính xác! ✅</span>`;
+        if (!typeWordRetryFlag) {
+            recordAttempt(item.word, true);
+            incrementDone(1);
+        } else {
+            typeWordRetryFlag = false; // Reset for next word
+        }
+        setTimeout(() => { 
+            input.classList.remove("correct-input");
+            typeWordIdx++; 
+            showTypeWordQuestion(); 
+        }, 500);
+    } else {
+        if (!typeWordRetryFlag) {
+            recordAttempt(item.word, false);
+            typeWordRetryFlag = true;
+        }
+        input.disabled = true;
+        input.classList.add("wrong-input");
+        document.getElementById("tw-reveal").innerHTML = `<span style="color:var(--danger)">Sai! Chú ý nhìn kỹ chữ này: <u style="font-size:1.2rem;">${item.word}</u></span>`;
+        
+        setTimeout(() => {
+            input.classList.remove("wrong-input");
+            input.value = "";
+            input.disabled = false;
+            input.focus();
+            document.getElementById("tw-reveal").innerHTML = `<span style="color:var(--zenlish-orange)">Hãy tự tay gõ lại đúng từ trên để đi tiếp!</span>`;
+        }, 2000); // 2s lock
+    }
+}
+
+// ==================== CHẶNG 4: LẬT THẺ NHỚ ====================
+function runMemoryStage() {
+    hideAllSubGames();
+    currentSubGame = "memory";
+    document.getElementById("game-memory").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Chặng 4: Lật Thẻ Nhớ";
+    memoryRoundIdx = 0;
+    loadMemoryRound();
+}
+function loadMemoryRound() {
+    if (memoryRoundIdx >= memoryRounds.length) { runSynonymStage(); return; }
+    let subset = memoryRounds[memoryRoundIdx];
+    document.getElementById("round-badge").innerText = `CHẶNG 4: MEMORY MATCH — VÒNG ${memoryRoundIdx + 1}/${memoryRounds.length}`;
+    
+    let cards = [];
+    subset.forEach(item => {
+        cards.push({ id: item.word, text: item.word, type: 'eng' });
+        cards.push({ id: item.word, text: item.definition, type: 'mean' });
+    });
+    let shuffledCards = honestyShuffle(cards);
+    
+    memoryFlipped = []; memoryMatchedCount = 0; memoryLock = false;
+    document.getElementById("memory-stats").innerText = `Cặp đã tìm: 0/${subset.length}`;
+    let grid = document.getElementById("memory-grid-box"); grid.innerHTML = "";
+    
+    shuffledCards.forEach((card, idx) => {
+        let el = document.createElement("div");
+        el.className = "memory-card"; el.innerText = "?";
+        el.id = `mem-card-${idx}`;
+        el.setAttribute("data-id", card.id); el.setAttribute("data-type", card.type); el.setAttribute("data-text", card.text);
+        el.onclick = () => flipMemoryCard(idx, subset.length);
+        grid.appendChild(el);
+    });
+}
+function flipMemoryCard(idx, totalPairs) {
+    if (memoryLock) return;
+    let el = document.getElementById(`mem-card-${idx}`);
+    if (el.classList.contains('flipped') || el.classList.contains('matched')) return;
+    if (memoryFlipped.length >= 2) return;
+    
+    el.classList.add('flipped'); el.innerText = el.getAttribute('data-text');
+    memoryFlipped.push(idx);
+    
+    if (memoryFlipped.length === 2) {
+        memoryLock = true;
+        let [i1, i2] = memoryFlipped;
+        let e1 = document.getElementById(`mem-card-${i1}`), e2 = document.getElementById(`mem-card-${i2}`);
+        let wordId = e1.getAttribute('data-id');
+        let sameId = wordId === e2.getAttribute('data-id');
+        let diffType = e1.getAttribute('data-type') !== e2.getAttribute('data-type');
+        
+        if (sameId && diffType) {
+            recordAttempt(wordId, true);
+            setTimeout(() => {
+                e1.classList.remove('flipped'); e1.classList.add('matched');
+                e2.classList.remove('flipped'); e2.classList.add('matched');
+                memoryMatchedCount++;
+                incrementDone(1); // 1 pair = 1 unit
+                document.getElementById("memory-stats").innerText = `Cặp đã tìm: ${memoryMatchedCount}/${totalPairs}`;
+                memoryFlipped = []; memoryLock = false;
+                if (memoryMatchedCount >= totalPairs) { memoryRoundIdx++; setTimeout(loadMemoryRound, 500); }
+            }, 300);
+        } else {
+            recordAttempt(e1.getAttribute('data-id'), false);
+            recordAttempt(e2.getAttribute('data-id'), false);
+            e1.classList.add('wrong-flash'); e2.classList.add('wrong-flash');
+            setTimeout(() => {
+                e1.classList.remove('flipped', 'wrong-flash'); e1.innerText = "?";
+                e2.classList.remove('flipped', 'wrong-flash'); e2.innerText = "?";
+                memoryFlipped = []; memoryLock = false;
+            }, 1500); 
+        }
+    }
+}
+
+// ==================== CHẶNG 5: ĐỒNG NGHĨA ====================
+function runSynonymStage() {
+    hideAllSubGames();
+    currentSubGame = "synonym";
+    document.getElementById("game-synonym").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Chặng 5: Đồng Nghĩa Thần Tốc";
+    synonymIdx = 0;
+    showSynonymQuestion();
+}
+function showSynonymQuestion() {
+    if (synonymIdx >= synonymQueue.length) { runQuizStage(); return; }
+    let item = synonymQueue[synonymIdx];
+    document.getElementById("round-badge").innerText = `CHẶNG 5: SYNONYM RUSH (${synonymIdx + 1}/${synonymQueue.length})`;
+    document.getElementById("syn-prompt-title").innerHTML = `Cụm từ nào GẦN NGHĨA nhất với <br><strong style="color:var(--zenlish-blue); font-size:1.4rem; display:block; margin-top:8px;">"${item.word}"</strong> <span style="color:var(--gray); font-weight:normal; font-size:0.9rem;">(${item.type})</span>?`;
+    
+    let otherSyn = honestyShuffle(vocabDataset.filter(v => v.word !== item.word && v.synonym !== item.synonym).map(v => v.synonym)).slice(0, 3);
+    let opts = honestyShuffle([item.synonym, ...otherSyn]);
+    let box = document.getElementById("syn-opt-box"); box.innerHTML = "";
+    
+    let resolved = false;
+    opts.forEach(opt => {
+        let btn = document.createElement("button");
+        btn.className = "opt-btn"; btn.innerText = opt;
+        btn.onclick = () => {
+            if (resolved) return; resolved = true;
+            document.querySelectorAll("#syn-opt-box .opt-btn").forEach(b => b.style.pointerEvents = "none");
+            
+            let isCorrect = (opt === item.synonym);
+            btn.classList.add(isCorrect ? "correct" : "wrong");
+            recordAttempt(item.word, isCorrect);
+            
+            if (!isCorrect) {
+                document.querySelectorAll("#syn-opt-box .opt-btn").forEach(b => { 
+                    if (b.innerText === item.synonym) b.classList.add("correct"); 
+                });
+                incrementDone(1);
+                setTimeout(() => { synonymIdx++; showSynonymQuestion(); }, 1500);
+            } else {
+                incrementDone(1);
+                setTimeout(() => { synonymIdx++; showSynonymQuestion(); }, 500);
+            }
+        };
+        box.appendChild(btn);
+    });
+}
+
+// ==================== CHẶNG 6: ĐƯỜNG ĐUA TỐC ĐỘ ====================
+function runQuizStage() {
+    hideAllSubGames();
+    currentSubGame = "quiz";
+    document.getElementById("game-quiz").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Chặng Cuối: Trùm Cuối Sinh Tồn";
+    document.getElementById("quiz-countdown").style.display = 'inline-block';
+    document.getElementById("hearts-display").style.display = 'inline-block';
+    
+    // Đảo toàn bộ 40 từ
+    quizQueue = honestyShuffle(vocabDataset);
+    quizIdx = 0; quizLives = 3; quizMistakes = 0;
+    updateHeartsDisplay();
+    showQuizQuestion();
+}
+function updateHeartsDisplay() {
+    let hearts = "❤️".repeat(quizLives) + "🖤".repeat(3 - quizLives);
+    document.getElementById("hearts-display").innerText = hearts;
+}
+function showQuizQuestion() {
+    clearInterval(quizTimer);
+    if (quizIdx >= quizQueue.length) { finishMainJourney(); return; }
+    
+    let item = quizQueue[quizIdx];
+    document.getElementById("round-badge").innerText = `CHẶNG 6: TỐC ĐỘ KHẮC NGHIỆT (${quizIdx + 1}/${quizQueue.length})`;
+    
+    let isWordToDef = (quizIdx % 2 === 0);
+    let correctText = isWordToDef ? item.definition : item.word;
+    
+    document.getElementById("quiz-prompt").innerHTML = isWordToDef
+        ? `Nghĩa của <span style="color:var(--zenlish-orange);">${item.word}</span> là gì?`
+        : `Từ nào mang nghĩa <span style="color:var(--zenlish-orange);">"${item.definition}"</span>?`;
+        
+    let distractors = isWordToDef
+        ? honestyShuffle(vocabDataset.filter(v => v.word !== item.word).map(v => v.definition)).slice(0, 3)
+        : honestyShuffle(vocabDataset.filter(v => v.word !== item.word).map(v => v.word)).slice(0, 3);
+        
+    let opts = honestyShuffle([correctText, ...distractors]);
+    let box = document.getElementById("quiz-opt-box"); box.innerHTML = "";
+    
+    let resolved = false;
+    opts.forEach(opt => {
+        let btn = document.createElement("button");
+        btn.className = "opt-btn"; btn.innerText = opt;
+        btn.onclick = () => {
+            if (resolved) return; resolved = true;
+            resolveQuiz(opt === correctText, btn, correctText);
+        };
+        box.appendChild(btn);
+    });
+    
+    quizSecs = 5;
+    document.getElementById("quiz-countdown").innerText = `${quizSecs}s`;
+    document.getElementById("quiz-timerbar-inner").style.width = "100%";
+    
+    let msLeft = 5000;
+    quizTimer = setInterval(() => {
+        msLeft -= 100;
+        document.getElementById("quiz-timerbar-inner").style.width = Math.max(0, (msLeft / 5000) * 100) + "%";
+        document.getElementById("quiz-countdown").innerText = `${Math.ceil(msLeft / 1000)}s`;
+        if (msLeft <= 0) { clearInterval(quizTimer); resolveQuiz(false, null, correctText); }
+    }, 100);
+}
+
+function resolveQuiz(isCorrect, btn, correctText) {
+    clearInterval(quizTimer);
+    document.querySelectorAll("#quiz-opt-box .opt-btn").forEach(b => b.style.pointerEvents = "none");
+    
+    let item = quizQueue[quizIdx];
+    recordAttempt(item.word, isCorrect);
+
+    if (btn) btn.classList.add(isCorrect ? "correct" : "wrong");
+    
+    incrementDone(1); // Luôn cộng tiến trình
+
+    if (!isCorrect) {
+        document.querySelectorAll("#quiz-opt-box .opt-btn").forEach(b => { 
+            if (b.innerText === correctText) b.classList.add("correct"); 
+        });
+        
+        quizMistakes++;
+        quizLives--;
+        updateHeartsDisplay();
+        
+        if (quizLives <= 0) {
+            setTimeout(() => { showGameOver(); }, 1200); 
+            return;
+        }
+    }
+    
+    setTimeout(() => { quizIdx++; showQuizQuestion(); }, isCorrect ? 500 : 1500);
+}
+
+function showGameOver() {
+    hideAllSubGames();
+    currentSubGame = "gameover";
+    document.getElementById("game-gameover").style.display = 'block';
+    document.getElementById("round-badge").innerText = "GAME OVER";
+    document.getElementById("gameover-stats").innerHTML = `Bạn gục ngã ở câu thứ <strong>${quizIdx + 1}/${quizQueue.length}</strong>.<br>Kỷ luật là sức mạnh — hãy thử lại một lần nữa để lấy chứng chỉ nhé!`;
+}
+
+function retryQuizOnly() {
+    document.getElementById("game-gameover").style.display = 'none';
+    // Đảo câu hỏi hoàn toàn
+    runQuizStage();
+}
+
+// ==================== MASTERY & CHỐT HẠ ====================
+function finishMainJourney() { checkMasteryThreshold(); }
+
+function checkMasteryThreshold() {
+    let weakWords = vocabDataset.filter(v => masteryRecord[v.word].failedAtLeastOnce && !masteryRecord[v.word].chothaFixed);
+    
+    if (weakWords.length === 0) { finishQuiz(100); return; }
+    
+    chothaRoundNum++;
+    runChotHaStage(weakWords);
+}
+
+function runChotHaStage(weakWords) {
+    hideAllSubGames();
+    currentSubGame = "chotha";
+    document.getElementById("game-chotha").style.display = 'block';
+    document.getElementById("stage-title").innerText = `Chặng Cuối — Ép Nhớ Vòng ${chothaRoundNum}`;
+    document.getElementById("round-badge").innerText = `CÒN ${weakWords.length} TỪ CHƯA THUỘC TỪ TÂM`;
+    chothaQueue = honestyShuffle(weakWords);
+    chothaIdx = 0;
+    showChotHaQuestion();
+}
+
+function showChotHaQuestion() {
+    if (chothaIdx >= chothaQueue.length) { checkMasteryThreshold(); return; }
+    
+    let item = chothaQueue[chothaIdx];
+    document.getElementById("chotha-prompt-body").innerHTML = `"${item.word}" <span style="color:var(--gray); font-weight:normal; font-size:0.9rem;">(${item.type})</span> nghĩa là gì?`;
+    let distractors = honestyShuffle(vocabDataset.filter(v => v.word !== item.word).map(v => v.definition)).slice(0, 3);
+    let finalOpts = honestyShuffle([item.definition, ...distractors]);
+    
+    let box = document.getElementById("chotha-options-box"); box.innerHTML = "";
+    let resolved = false;
+    finalOpts.forEach(opt => {
+        let btn = document.createElement("button");
+        btn.className = "opt-btn"; btn.innerText = opt;
+        btn.onclick = () => {
+            if (resolved) return; resolved = true;
+            document.querySelectorAll("#chotha-options-box .opt-btn").forEach(b => b.style.pointerEvents = "none");
+            let isCorrect = (opt === item.definition);
+            btn.classList.add(isCorrect ? "correct" : "wrong");
+            
+            if (isCorrect) {
+                masteryRecord[item.word].chothaFixed = true;
+                setTimeout(() => { chothaIdx++; showChotHaQuestion(); }, 500);
+            } else {
+                document.querySelectorAll("#chotha-options-box .opt-btn").forEach(b => { if (b.innerText === item.definition) b.classList.add("correct"); });
+                setTimeout(() => { showPunishmentOverlay(item); }, 600);
+            }
+        };
+        box.appendChild(btn);
+    });
+}
+
+function showPunishmentOverlay(item) {
+    let overlay = document.getElementById("punishment-overlay");
+    document.getElementById("po-word").innerText = item.word;
+    document.getElementById("po-ipa").innerText = `${item.ipa} - ${item.type}`;
+    document.getElementById("po-def").innerText = item.definition;
+    document.getElementById("po-sentence").innerText = `Ví dụ: ${item.sentence} (${item.trans})`;
+    
+    let btn = document.getElementById("btn-po-close");
+    btn.disabled = true;
+    btn.style.background = "#cbd5e1";
+    overlay.style.display = "flex";
+    
+    let timeLeft = 3;
+    btn.innerText = `ĐANG GHI NHỚ (${timeLeft}s)...`;
+    
+    let cd = setInterval(() => {
+        timeLeft--;
+        if (timeLeft <= 0) {
+            clearInterval(cd);
+            btn.disabled = false;
+            btn.style.background = "var(--success)";
+            btn.innerText = "ĐÃ NHỚ RÕ ➔";
+        } else {
+            btn.innerText = `ĐANG GHI NHỚ (${timeLeft}s)...`;
+        }
+    }, 1000);
+}
+
+function closePunishment() {
+    document.getElementById("punishment-overlay").style.display = "none";
+    chothaIdx++; showChotHaQuestion();
+}
+
+// ==================== KẾT THÚC & CHỨNG NHẬN ====================
+function finishQuiz(finalPct) {
+    clearInterval(timerInterval); clearInterval(quizTimer);
+    document.getElementById("screen-game").classList.remove("active");
+    document.getElementById("screen-result").classList.add("active");
+    document.getElementById("status-area").style.display = "none";
+    document.getElementById("progress-area").style.display = "none";
+    setProgress(100);
+    
+    let m = Math.floor(elapsedSeconds / 60), s = elapsedSeconds % 60;
+    let timeStr = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    
+    let starCount = quizMistakes === 0 ? 3 : (quizMistakes === 1 ? 2 : 1);
+    let starsText = "⭐".repeat(starCount) + "☆".repeat(3 - starCount);
+    
+    document.getElementById("stars-display").innerText = starsText;
+    document.getElementById("celebration-title").innerText = starCount === 3 ? "HOÀN HẢO TƯYỆT ĐỐI!" : "CHÚC MỪNG BẠN ĐÃ VƯỢT ẢI!";
+    document.getElementById("result-summary").innerText = `Học viên ${studentName} đã bảo vệ thành công ${starCount} sao ở Cổng Kiểm Tra, thời gian: ${timeStr}.`;
+    
+    generateCertificate(studentName, starCount, timeStr, quizMistakes);
+    buildReviewSection();
+}
+
+function generateCertificate(name, stars, timeStr, mistakes) {
+    let canvas = document.getElementById("canvas-cert"); let ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 800, 550);
+    ctx.strokeStyle = "#0037f4"; ctx.lineWidth = 14; ctx.strokeRect(20, 20, 760, 510);
+    ctx.strokeStyle = "#ff7900"; ctx.lineWidth = 2; ctx.strokeRect(34, 34, 732, 482);
+    
+    ctx.fillStyle = "#0037f4"; ctx.font = "bold 26px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("ZENLISH TOEIC SYSTEM", 400, 90);
+    ctx.fillStyle = "#ff7900"; ctx.font = "bold 13px sans-serif"; ctx.fillText("40 TỪ VỰNG TỐC HÀNH", 400, 115);
+    ctx.fillStyle = "#1e293b"; ctx.font = "bold 24px sans-serif"; ctx.fillText("CHỨNG NHẬN HOÀN THÀNH", 400, 175);
+    
+    ctx.fillStyle = "#64748b"; ctx.font = "italic 15px sans-serif"; ctx.fillText("Xác nhận học viên đã thuộc lòng từ vựng và vượt qua đường đua sinh tồn:", 400, 210);
+    ctx.fillStyle = "#0037f4"; ctx.font = "bold 32px sans-serif"; ctx.fillText(name, 400, 265);
+    
+    ctx.font = "bold 34px sans-serif"; ctx.fillStyle = "#ff7900";
+    ctx.fillText("⭐".repeat(stars) + "☆".repeat(3 - stars), 400, 320);
+    
+    ctx.fillStyle = "#0f172a"; ctx.font = "bold 18px sans-serif";
+    ctx.fillText(`SỐ LỖI SAI Ở CHẶNG CUỐI: ${mistakes}/3 mạng`, 400, 365);
+    ctx.fillStyle = "#16a34a"; ctx.font = "bold 16px sans-serif";
+    ctx.fillText(`Thời gian hoàn thành: ${timeStr}`, 400, 400);
+    
+    ctx.fillStyle = "#64748b"; ctx.font = "14px sans-serif"; ctx.fillText(`Hà Nội, Tháng 07 năm 2026`, 400, 475);
+}
+
+function downloadCertificate() {
+    let canvas = document.getElementById("canvas-cert"); let link = document.createElement("a");
+    link.download = `Zenlish_40TuVung_${studentName.replace(/\s+/g, '_')}.png`;
+    link.href = canvas.toDataURL("image/png"); link.click();
+}
+
+function buildReviewSection() {
+    let box = document.getElementById("review-list-content"); box.innerHTML = "";
+    vocabDataset.forEach((item, index) => {
+        let div = document.createElement("div"); div.className = "review-item";
+        div.innerHTML = `<strong>${index + 1}. ${item.word} (${item.type})</strong> <span style="color:var(--gray)">${item.ipa}</span>: ${item.definition}<br><small style="color:#475569; font-style:italic">➔ Ngữ cảnh câu: ${item.sentence}</small>`;
+        box.appendChild(div);
+    });
+}
+
+function restartQuiz() {
+    clearInterval(timerInterval); clearInterval(quizTimer);
+    document.getElementById("screen-result").classList.remove("active");
+    document.getElementById("screen-game").classList.add("active");
+    document.getElementById("status-area").style.display = "flex";
+    document.getElementById("progress-area").style.display = "block";
+    document.getElementById("timer").innerText = "00:00";
+    setProgress(0);
+    resetStateAndStart();
+}
+</script>
+</body>
+</html>
